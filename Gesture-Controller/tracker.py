@@ -14,50 +14,65 @@ options = HandLandmarkerOptions(
     num_hands=1
 )
 
-with HandLandmarker.create_from_options(options) as detector:
-    cap = cv2.VideoCapture(0)
-    
-    while cap.isOpened():
-        success, frame = cap.read()
-        
-        if not success:
-            break
-        
-        frame = cv2.flip(frame, 1)
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        
-        mpImage = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        
-        timestamp = int(cap.get(cv2.CAP_PROP_POS_MSEC))
-        res = detector.detect_for_video(mpImage, timestamp)
-        
-        if res.hand_landmarks:
-            for hand in res.hand_landmarks:
-                points = np.array([[lm.x, lm.y, lm.z] for lm in hand])
-                print('Landmark array: ', points.shape)
-                
-                h, w, _ = frame.shape
-                
-                for x, y, z in points:
-                    px = int(x*w)
-                    py = int(y*h)
-                    cv2.circle(frame, (px,py), 5, (0,255,0), -1)
-                
-        cv2.imshow("HandBot", frame)
-        
-        if cv2.waitKey(1) & 0xFF == ord('q'):
-            break 
-        
-    cap.release() 
-    
-cv2.destroyAllWindows()
-        
-    
+HAND_CONNECTIONS = [
+    # Thumb
+    (0, 1), (1, 2), (2, 3), (3, 4),
 
+    # Index finger
+    (0, 5), (5, 6), (6, 7), (7, 8),
 
-class HandTracker:
-    def __init__(self, maxHands, detectionConf, trackingConf):
-        self.mpHands = mp.solutions.hands
-        self.mpDraw = mp.solutions.drawing_utils
+    # Middle finger
+    (0, 9), (9, 10), (10, 11), (11, 12),
+
+    # Ring finger
+    (0, 13), (13, 14), (14, 15), (15, 16),
+
+    # Pinky
+    (0, 17), (17, 18), (18, 19), (19, 20),
+
+    # Palm
+    (5, 9), (9, 13), (13, 17)
+]
+
+if __name__ == '__main__':
+    with HandLandmarker.create_from_options(options) as detector:
+        cap = cv2.VideoCapture(0)
         
-        self.hands = self.mpHands.Hands(static_image_mode=False, max_num_hands=maxHands, min_detection_confidence=detectionConf, min_tracking_confidence=trackingConf)
+        while cap.isOpened():
+            success, frame = cap.read()
+            
+            if not success:
+                break
+            
+            frame = cv2.flip(frame, 1)
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            
+            mpImage = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+            
+            timestamp = int(cap.get(cv2.CAP_PROP_POS_MSEC))
+            res = detector.detect_for_video(mpImage, timestamp)
+            
+            if res.hand_landmarks:
+                for hand in res.hand_landmarks:
+                    points = np.array([[lm.x, lm.y, lm.z] for lm in hand])
+                    print('Landmark array: ', points.shape)
+                    
+                    h, w, _ = frame.shape
+                    
+                    pixelPoints = [(int(lm[0]*w), int(lm[1]*h)) for lm in points]
+                    
+                    for start, end in HAND_CONNECTIONS:
+                        cv2.line(frame, pixelPoints[start], pixelPoints[end], (255, 0, 0), 2)
+                    
+                    for point in pixelPoints:
+                        cv2.circle(frame, point, 5, (0,255,0), -1)
+                    
+            cv2.imshow("HandBot", frame)
+            
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                break 
+            
+        cap.release()  
+        
+    cv2.destroyAllWindows()
+
