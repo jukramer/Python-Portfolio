@@ -28,7 +28,7 @@ def main():
                     
                     h, w, _ = frame.shape
                     
-                    pixelPoints = [(int(lm[0]*w), int(lm[1]*h)) for lm in points]
+                    pixelPoints = [np.array((int(lm[0]*w), int(lm[1]*h))) for lm in points]
                     
                     # Draw hand skeleton on camera feed
                     for start, end in HAND_CONNECTIONS:
@@ -37,13 +37,6 @@ def main():
                     for point in pixelPoints:
                         cv2.circle(frame, point, 5, (0,255,0), -1)
                         
-                    print(pixelPoints)
-                    try:
-                        Classifier.getAngles(pixelPoints)
-                        print(pixelPoints)
-                    except:
-                        # print('no hand detected')
-                        pass
                     
             cv2.imshow("HandBot", frame)
             
@@ -57,9 +50,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-# if __name__ == '__main__':
-#     p = Pose(0, 0, 0)
-#     rob = Robot(p, 0.2, 0.05, np.inf)
-#     rob.update(100, 0, 0.01)
-#     print(rob.pose.x, rob.pose.y, rob.pose.theta)

@@ -55,7 +55,6 @@ if __name__ == '__main__':
             if res.hand_landmarks:
                 for hand in res.hand_landmarks:
                     points = np.array([[lm.x, lm.y, lm.z] for lm in hand])
-                    print('Landmark array: ', points.shape)
                     
                     h, w, _ = frame.shape
                     
@@ -75,4 +74,3 @@ if __name__ == '__main__':
         cap.release()  
         
     cv2.destroyAllWindows()
-
