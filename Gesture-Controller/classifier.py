@@ -71,6 +71,23 @@ class RegressionTree:
         if minSamplesSplit: self._minSamplesSplit = minSamplesSplit 
         if minSamplesLeaf: self._minSamplesLeaf = minSamplesLeaf 
         
+    def pred(self, xVals):
+        yVals = np.zeros((xVals.shape[0],1))
+        for i in range(xVals.shape[0]):
+            node = self._root
+            yVals[i,:] = self._predNode(node, xVals[i,:])
+            
+        return yVals
+    
+    def _predNode(self, node : Node, xVal):
+        if node.value is not None:
+            return node.value
+        
+        if xVal[node.feature] <= node.threshold:
+            return self._predNode(node.left, xVal)
+        elif xVal[node.feature] > node.threshold:
+            return self._predNode(node.right, xVal)
+        
     def train(self, xVals, yVals):
         self._root = self._buildTree(xVals, yVals, 0)
         print('Trained successfully.')
@@ -107,9 +124,7 @@ class RegressionTree:
             ySorted = yVals[idxSort, :]
 
             thresholds = self._candidateThresholds(xSorted[:, feature])
-            thresholdsRanked, gains = self._thresholdEval(
-                xSorted[:, feature], ySorted, thresholds
-            )
+            thresholdsRanked, gains = self._thresholdEval(xSorted[:, feature], ySorted, thresholds)
 
             for gain, threshold in zip(gains, thresholdsRanked):
                 xLeft = xSorted[xSorted[:, feature] <= threshold, :]
@@ -154,7 +169,6 @@ class RegressionTree:
         
     def _splitGain(self, yLeft, yRight):
         SSEold = self._SSE(np.concatenate([yLeft, yRight]))
-        
         return SSEold - self._SSE(yLeft) - self._SSE(yRight)
     
     def _candidateThresholds(self, xVals : np.ndarray):
@@ -178,3 +192,5 @@ if __name__ == '__main__':
     
     yVals = np.array([1,6,3,7,9,4,3,7,0])[:,None]
     tree.train(xVals, yVals)
+    
+    print(tree.pred(xVals))
