@@ -5,7 +5,7 @@ from robot import *
 from tracker import *
 from gradientboost  import *
 
-def mainCam():
+def camMain():
     with HandLandmarker.create_from_options(options) as detector:
         cap = cv2.VideoCapture(1)
         
@@ -48,6 +48,7 @@ def mainCam():
     
     cv2.destroyAllWindows()
 
+
 def trainGB():
     data = np.loadtxt('trainingData.csv', delimiter=',', skiprows=1)
     nRows = data.shape[0]
@@ -62,4 +63,5 @@ def trainGB():
     
     
 if __name__ == '__main__':
-    trainGB()
+    robotMain() # Run for full controller + sim
+    # camMain() # Run to show webcam with hand skeleton overlay
