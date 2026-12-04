@@ -233,7 +233,8 @@ class Render:
                 # elif i < 37:
                 #     obj.setTranslation(objICs[i][0]*(1+np.cos(2*t)), objICs[i][1]*(1+np.sin(2*t)), objICs[i][2])
                 # else: 
-                obj.setTranslation(-r*np.cos(t+theta), r*np.sin(t+theta), objICs[i][2])
+                # obj.setTranslation(-r*np.cos(t+theta), r*np.sin(t+theta), objICs[i][2])
+                obj.setTranslation(*objICs[i])
                 # obj.setTranslation(5*np.cos(t+np.pi*i),5*np.sin(t+np.pi*i),-10)
                 
             self.rasterize(objs, light, None)

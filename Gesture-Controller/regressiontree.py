@@ -66,6 +66,7 @@ class RegressionTree:
         self._maxDepth = maxDepth
         self._minSamplesSplit = minSamplesSplit
         self._minSamplesLeaf = minSamplesLeaf
+        self._lambda = 0.1
         
     # Pass None/0 to keep existing config
     def setConfig(self, maxDepth, minSamplesSplit, minSamplesLeaf):
@@ -179,6 +180,108 @@ class RegressionTree:
     def _SSE(self, X):
         return np.sum((X-np.mean(X))**2)
     
+    
+class NewtonTree(RegressionTree):
+    def __init__(self, maxDepth, minSamplesSplit, minSamplesLeaf, regParam):
+        super().__init__(maxDepth, minSamplesSplit, minSamplesLeaf)    
+        self._lambda = regParam
+    
+    def train(self, X, y, G, H):
+        self._root = self._buildTree(X, y, G, H, 0)
+        print('Trained successfully.')
+    
+    def _buildTree(self, X, y, G, H, depth):
+        if depth >= self._maxDepth or y.shape[0] <= self._minSamplesLeaf:
+            return Node(value=np.mean(y))
+
+        split = self._splitNode(X, y, G, H)
+        if split is None:
+            return Node(value = np.mean(y))
+        
+        xLeft, xRight, yLeft, yRight, GLeft, GRight, HLeft, HRight, feature, threshold = split
+        
+        node = Node(feature, threshold)
+        node.left = self._buildTree(xLeft, yLeft, GLeft, HLeft, depth+1)
+        node.right = self._buildTree(xRight, yRight, GRight, HRight, depth+1)
+        
+        return node
+    
+    def _splitNode(self, X, y, G, H):
+        if X.shape[0] < self._minSamplesSplit:
+                    return None
+        
+        nFeatures = X.shape[1]
+        featureSplit = 0
+        thresholdSplit = 0
+        gainGlob = -np.inf
+        splitFound = False
+
+        for feature in range(nFeatures):
+            idxSort = X.argsort(axis=0)[:, feature]
+            xSorted = X[idxSort, :]
+            ySorted = y[idxSort, :]
+            GSorted = G[idxSort, :]
+            HSorted = H[idxSort, :]
+
+            thresholds = self._candidateThresholds(xSorted[:, feature])
+            thresholdsRanked, gains = self._thresholdEval(xSorted[:, feature], ySorted, GSorted, HSorted, thresholds)
+
+            for gain, threshold in zip(gains, thresholdsRanked):
+                xLeft = xSorted[xSorted[:, feature] <= threshold, :]
+                xRight = xSorted[xSorted[:, feature] > threshold, :]
+
+                if (xLeft.shape[0] >= self._minSamplesLeaf and xRight.shape[0] >= self._minSamplesLeaf):
+
+                    if gain > gainGlob:
+                        featureSplit = feature
+                        thresholdSplit = threshold
+                        gainGlob = gain
+                        splitFound = True
+
+                    break
+
+        if not splitFound or gainGlob <= 0:
+            return None
+
+        mask = X[:, featureSplit] <= thresholdSplit
+
+        xLeft = X[mask, :]
+        xRight = X[~mask, :]
+        yLeft = y[mask, :]
+        yRight = y[~mask, :]
+        GLeft = G[mask, :]
+        GRight = G[~mask, :]
+        HLeft = H[mask, :]
+        HRight = H[~mask, :]
+
+        return xLeft, xRight, yLeft, yRight, GLeft, GRight, HLeft, HRight, featureSplit, thresholdSplit
+        
+    def _thresholdEval(self, X, y, G, H, thresholds):
+        gains = []
+        for threshold in thresholds:
+            nLeft = X[X <= threshold].shape[0]
+            GLeft = G[:nLeft,:]
+            GRight = G[nLeft:,:]
+            HLeft = H[:nLeft,:]
+            HRight = H[nLeft:,:]
+            
+            gains.append(self._splitGain(GLeft, GRight, HLeft, HRight))
+        
+        gains = np.array(gains)
+        idxSort = np.argsort(gains)[::-1]
+        
+        return thresholds[idxSort], gains[idxSort]    
+        
+    def _splitGain(self, GLeft, GRight, HLeft, HRight):
+        G = np.concatenate([GLeft, GRight])
+        H = np.concatenate([HLeft, HRight])
+        
+        return 0.5 * (np.sum(GLeft)**2/(np.sum(HLeft)+self._lambda)
+                    + np.sum(GRight)**2/(np.sum(HRight)+self._lambda)
+                    - np.sum(G)**2/(np.sum(H)+self._lambda))
+        
+    def _leafVal(self, G, H):
+        return np.sum(G)/(np.sum(H) + self._lambda)
     
 if __name__ == '__main__':
     tree = RegressionTree(np.inf, 2, 2)

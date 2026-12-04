@@ -28,7 +28,7 @@ class GradientBoost:
         for cls in self._classes:
             if np.count_nonzero(y==cls) == 0:
                 logits.append(0)
-            logits.append(np.log10(np.count_nonzero(y==cls)/np.shape(y)[0]))
+            logits.append(np.log(np.count_nonzero(y==cls)/np.shape(y)[0]))
         
         F0 = np.array(logits)[None,:]
         F0 = np.tile(F0, (y.shape[0], 1))
@@ -38,10 +38,6 @@ class GradientBoost:
         G = Y - P # Gradients
         H = P * (1 - P) # Hessians
         
-        
-        
-        
-            
         # self._F0 = np.mean(y)
         # F = self._F0
         # for tree in self._estimators:
