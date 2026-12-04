@@ -14,6 +14,7 @@ options = HandLandmarkerOptions(
     num_hands=1
 )
 
+
 HAND_CONNECTIONS = [
     # Thumb
     (0, 1), (1, 2), (2, 3), (3, 4),
@@ -33,6 +34,34 @@ HAND_CONNECTIONS = [
     # Palm
     (5, 9), (9, 13), (13, 17)
 ]
+
+
+def getAngles(pixelPoints):
+    angles = np.zeros((4,1))
+    
+    # index
+    a: np.ndarray = pixelPoints[8]-pixelPoints[6]
+    b: np.ndarray = pixelPoints[5]-pixelPoints[6]
+    angles[0,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
+    
+    # middle
+    a: np.ndarray = pixelPoints[12]-pixelPoints[10]
+    b: np.ndarray = pixelPoints[9]-pixelPoints[10]
+    angles[1,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
+    
+    # ring
+    a: np.ndarray = pixelPoints[16]-pixelPoints[14]
+    b: np.ndarray = pixelPoints[13]-pixelPoints[14]
+    angles[2,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
+    
+    # pinky
+    a: np.ndarray = pixelPoints[20]-pixelPoints[18]
+    b: np.ndarray = pixelPoints[17]-pixelPoints[18]
+    angles[3,0] = np.arccos(np.clip(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)), -1, 1))
+    
+    
+    return angles  
+
 
 if __name__ == '__main__':
     with HandLandmarker.create_from_options(options) as detector:

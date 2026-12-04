@@ -1,6 +1,5 @@
 from regressiontree import *
 
-
 class GradientBoost:
     def __init__(self, classes, lr, nEstimators, maxDepth, minSamplesSplit, minSamplesLeaf, regParam):
         self._lr = lr
@@ -49,6 +48,8 @@ class GradientBoost:
             H = P * (1 - P) # Hessians
             
             for j, cls in enumerate(self._classes):
+                print(F.shape)
+                
                 Gcls = G[:,j:j+1]
                 Hcls = H[:,j:j+1]
                 

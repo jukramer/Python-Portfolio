@@ -22,34 +22,6 @@ HAND_CONNECTIONS = [
 ]
 
 
-def getAngles(pixelPoints):
-    angles = np.zeros((4,1))
-    
-    # index
-    a: np.ndarray = pixelPoints[8]-pixelPoints[6]
-    b: np.ndarray = pixelPoints[5]-pixelPoints[6]
-    angles[0,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
-    
-    # middle
-    a: np.ndarray = pixelPoints[12]-pixelPoints[10]
-    b: np.ndarray = pixelPoints[9]-pixelPoints[10]
-    angles[1,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
-    
-    # ring
-    a: np.ndarray = pixelPoints[16]-pixelPoints[14]
-    b: np.ndarray = pixelPoints[13]-pixelPoints[14]
-    angles[2,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
-    
-    # pinky
-    a: np.ndarray = pixelPoints[20]-pixelPoints[18]
-    b: np.ndarray = pixelPoints[17]-pixelPoints[18]
-    angles[3,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
-    
-    np.clip(angles, -1, 1, out=angles) # for stability    
-    
-    return angles  
-
-
 class Node:
     def __init__(self, feature=None, threshold=None, value=None):
         self.feature = feature

@@ -3,8 +3,9 @@ import cv2
 import mediapipe as mp
 from robot import *
 from tracker import *
+from gradientboost  import *
 
-def main():
+def mainCam():
     with HandLandmarker.create_from_options(options) as detector:
         cap = cv2.VideoCapture(1)
         
@@ -47,6 +48,17 @@ def main():
     
     cv2.destroyAllWindows()
 
-
+def trainGB():
+    data = np.loadtxt('trainingData.csv', delimiter=',', skiprows=1)
+    nRows = data.shape[0]
+    X = data[:,:-1]
+    y = data[:,-1].astype(int).reshape(-1,1)
+    XTrain = X[:int(0.9*nRows),:]
+    xTest = X[int(0.9*nRows):,:]
+    yTrain = y[:int(0.9*nRows),:]
+    yTest = y[int(0.9*nRows):,:]
+    
+    gb = GradientBoost((0,1,2,3), 0.1, 5, 10, 2, 2, 1)
+    
 if __name__ == '__main__':
-    main()
+    trainGB()
