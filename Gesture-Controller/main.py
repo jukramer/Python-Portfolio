@@ -60,5 +60,6 @@ def trainGB():
     
     gb = GradientBoost((0,1,2,3), 0.1, 5, 10, 2, 2, 1)
     
+    
 if __name__ == '__main__':
     trainGB()
