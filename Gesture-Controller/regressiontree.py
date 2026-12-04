@@ -43,7 +43,9 @@ def getAngles(pixelPoints):
     # pinky
     a: np.ndarray = pixelPoints[20]-pixelPoints[18]
     b: np.ndarray = pixelPoints[17]-pixelPoints[18]
-    angles[3,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))    
+    angles[3,0] = np.arccos(a.dot(b) / (np.linalg.norm(a)*np.linalg.norm(b)))
+    
+    np.clip(angles, -1, 1, out=angles) # for stability    
     
     return angles  
 
@@ -192,11 +194,11 @@ class NewtonTree(RegressionTree):
     
     def _buildTree(self, X, y, G, H, depth):
         if depth >= self._maxDepth or y.shape[0] <= self._minSamplesLeaf:
-            return Node(value=np.mean(y))
+            return Node(value=self._leafVal(G, H))
 
         split = self._splitNode(X, y, G, H)
         if split is None:
-            return Node(value = np.mean(y))
+            return Node(value=self._leafVal(G, H))
         
         xLeft, xRight, yLeft, yRight, GLeft, GRight, HLeft, HRight, feature, threshold = split
         
